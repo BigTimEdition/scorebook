@@ -1,0 +1,145 @@
+/* Per-screen layout. */
+
+/* ---------- Home ---------- */
+
+.home-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-topbar .sketch-btn {
+  flex: 0 1 auto;
+}
+
+.home-topbar__settings {
+  margin-left: auto;
+}
+
+/* Narrow phones: drop the icons and tighten padding so all three fit on one line. */
+@media (max-width: 419px) {
+  .home-topbar .sketch-btn:not(.sketch-btn--round) {
+    padding: 0 10px;
+    font-size: 1.05rem;
+  }
+  .home-topbar .sketch-btn:not(.sketch-btn--round) .sketch-btn__label > svg {
+    display: none;
+  }
+}
+
+.home-title h1 {
+  position: relative;
+  display: inline-block;
+  margin: 20px 0 0;
+  color: var(--ink-blue);
+  font-size: clamp(2.4rem, 10vw, 3.3rem);
+}
+
+.home-title__hint {
+  margin: 14px 0 18px;
+  color: var(--text-soft);
+}
+
+/*
+ * Columns: 1 on a phone in portrait, 2 on a phone in landscape,
+ * 3 on a tablet in portrait, 4 on a tablet in landscape (SPEC.md §3.1).
+ * The min-height checks keep a landscape phone (about 780×360) at 2.
+ */
+.template-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px 22px;
+  padding: 10px 4px 24px;
+}
+
+@media (min-width: 600px) {
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 760px) and (min-height: 600px) {
+  .template-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+  .template-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Settings ---------- */
+
+.settings-section {
+  max-width: 980px;
+  margin: 0 4px 28px;
+}
+
+.settings-section h2 {
+  margin: 0 0 6px;
+  color: var(--ink-blue);
+  font-size: 1.5rem;
+}
+
+.settings-counts {
+  margin: 0 0 6px;
+  font-family: var(--digits);
+  font-size: 1.25rem;
+}
+
+.settings-hint {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* ---------- Settings: backup and install ---------- */
+
+.settings-hint + .settings-hint {
+  margin-top: 6px;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 12px 0 8px;
+}
+
+.backup-status {
+  margin: 10px 0 0;
+  font-size: 1.15rem;
+}
+
+.settings-error {
+  max-width: 640px;
+  margin: 6px 0 0;
+  color: var(--ink-red);
+}
+
+/* ---------- Restore-from-backup dialog ---------- */
+
+.import-dialog__counts {
+  font-family: var(--digits);
+}
+
+.import-choices {
+  display: grid;
+  gap: 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-choices .sketch-btn {
+  width: 100%;
+}
+
+.import-choices p {
+  margin: 4px 2px 0;
+  color: var(--text-soft);
+  font-size: 1.05rem;
+  line-height: 1.25;
+}

@@ -1,0 +1,269 @@
+/* Player picker (SPEC.md §3.3 "Before the first round"). */
+
+.picker {
+  display: grid;
+  gap: 18px 40px;
+  max-width: 1000px;
+}
+
+/* Wide screens: lineup on the left, saved players on the right. */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 700px) {
+  .picker {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.picker h2 {
+  margin: 0 0 10px;
+  color: var(--ink-blue);
+  font-size: 1.45rem;
+}
+
+.picker-of {
+  color: var(--text-soft);
+  font-size: 1.1rem;
+}
+
+.picker-rematch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--ink-blue);
+  border-radius: 10px 14px 10px 16px;
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--ink-blue);
+  font-family: var(--hand);
+  font-size: 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.picker-rematch svg {
+  flex: none;
+  font-size: 1.4rem;
+}
+
+.picker-rematch strong {
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: rgba(31, 58, 147, 0.4);
+  text-underline-offset: 4px;
+}
+
+/* ---------- Lineup (drag to reorder) ---------- */
+
+.reorder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.reorder-item {
+  position: relative;
+  transition: transform var(--motion) var(--ease);
+}
+
+.reorder-list.is-settling .reorder-item,
+.reorder-item.is-lifted {
+  transition: none;
+}
+
+.reorder-item.is-lifted {
+  z-index: 2;
+}
+
+.reorder-item.is-lifted .lineup-row {
+  box-shadow: 0 10px 20px -8px rgba(40, 30, 10, 0.45);
+  transform: rotate(-1deg) scale(1.02);
+}
+
+.lineup-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  padding: 0 2px 0 6px;
+  background: #fffefa;
+  box-shadow: var(--shadow-sheet);
+  transition: transform var(--motion) var(--ease);
+}
+
+.lineup-row__num {
+  width: 1.8em;
+  color: var(--text-soft);
+  font-size: 1.15rem;
+  text-align: right;
+}
+
+.reorder-handle,
+.lineup-row__remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.reorder-handle {
+  color: var(--text-soft);
+  font-size: 1.45rem;
+  cursor: grab;
+  touch-action: none; /* dragging must not scroll the page */
+}
+
+.reorder-list.is-dragging .reorder-handle {
+  cursor: grabbing;
+}
+
+.lineup-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-blue);
+  font-size: 1.35rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineup-row__new {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: var(--ink-red);
+  font-size: 0.85rem;
+  vertical-align: 2px;
+}
+
+.lineup-row__remove {
+  color: var(--ink-red);
+  font-size: 1.2rem;
+}
+
+/* ---------- Add a name ---------- */
+
+.picker-add {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* A text field drawn as a "write here" line. */
+.write-line {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px dashed var(--ink-blue);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-blue);
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  outline: none;
+  /* type="search" ignores the height otherwise. */
+  appearance: none;
+}
+
+.write-line:focus-visible {
+  border-bottom-style: solid;
+  background: rgba(255, 226, 77, 0.25);
+}
+
+.write-line::placeholder {
+  color: var(--text-soft);
+  opacity: 0.75;
+}
+
+.write-line:disabled {
+  opacity: 0.5;
+}
+
+.picker-message {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  color: var(--ink-red);
+}
+
+/* ---------- Saved players ---------- */
+
+.roster-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.roster-chip {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 1.5px solid var(--ink-blue);
+  border-radius: 22px 18px 24px 20px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink-blue);
+  font-family: var(--hand);
+  font-size: 1.2rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.roster-chip[aria-pressed='true'],
+.roster-chip--radio:has(input:checked) {
+  border-width: 2px;
+  background: var(--highlighter);
+}
+
+/* Radio-button chips (pick one player). */
+.roster-chip--radio {
+  display: inline-flex;
+  align-items: center;
+}
+
+.roster-chip--radio:has(input:focus-visible) {
+  outline: 2.5px dashed var(--ink-blue);
+  outline-offset: 3px;
+}
+
+.roster-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Start ---------- */
+
+.picker-start {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 20px -8px 0;
+  padding: 16px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, rgba(251, 250, 244, 0), var(--page) 14px);
+}
+
+.picker-start .sketch-btn {
+  min-width: 170px;
+  min-height: 56px;
+  font-size: 1.35rem;
+}
+
+.picker-start__hint {
+  color: var(--text-soft);
+}

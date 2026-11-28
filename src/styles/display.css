@@ -1,0 +1,165 @@
+/* Display Mode: the leaderboard, readable from across the table (SPEC.md §3.4). */
+
+.display-screen {
+  max-width: 900px;
+}
+
+.display-meta {
+  margin: 0 4px 8px;
+  color: var(--text-soft);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.display-board {
+  position: relative;
+  margin: 4px 0 16px;
+  padding: 4px 0;
+  background: #fffefb;
+}
+
+.display-board__empty {
+  margin: 0;
+  padding: 10px 16px 14px;
+  color: var(--text-soft);
+  font-size: 1.15rem;
+}
+
+/*
+ * Rows share the screen height so a typical table fits without scrolling,
+ * within sensible limits. --s scales the type from the row height, capped by
+ * the screen width so names still fit on a phone.
+ */
+.leaderboard {
+  --row-h: clamp(60px, min(calc((100dvh - 240px) / var(--rows, 4)), 30vw), 150px);
+  --s: min(var(--row-h), 24vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--s) * 0.62) calc(var(--s) * 0.62) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--row-h);
+  padding: 4px 14px 4px 8px;
+  border-bottom: 1.5px solid rgba(86, 136, 204, 0.35);
+  background: #fffefb;
+}
+
+.lb-row:last-child {
+  border-bottom: 0;
+}
+
+/* A highlighter swipe across the leader's row. */
+.lb-row.is-leader {
+  background: linear-gradient(177deg, #fffefb 9%, var(--highlighter) 9% 91%, #fffefb 91%);
+}
+
+.lb-rank {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--s) * 0.58);
+  height: calc(var(--s) * 0.58);
+  color: var(--ink-black);
+  font-size: calc(var(--s) * 0.36);
+  line-height: 1;
+}
+
+.lb-rank .rough-frame {
+  color: var(--ink-red);
+}
+
+.lb-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: calc(var(--s) * 0.24);
+  line-height: 1;
+}
+
+.lb-move svg {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+.lb-move--up {
+  color: var(--ink-green);
+}
+
+.lb-move--down {
+  color: var(--ink-red);
+}
+
+.lb-move--same {
+  padding-left: 0.2em;
+  color: var(--text-soft);
+}
+
+.lb-name {
+  overflow: hidden;
+  color: var(--ink-blue);
+  font-size: calc(var(--s) * 0.38);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
+}
+
+.lb-total {
+  color: var(--ink-black);
+  font-size: calc(var(--s) * 0.44);
+}
+
+.lb-behind {
+  margin-top: 3px;
+  color: var(--text-soft);
+  font-size: calc(var(--s) * 0.2);
+}
+
+.display-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 4px 16px;
+}
+
+.display-records {
+  max-width: 640px;
+  margin: 0 4px;
+}
+
+.display-records h2 {
+  margin: 0 0 6px;
+  color: var(--ink-blue);
+  font-size: 1.4rem;
+}
+
+.display-records ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.display-records li {
+  margin: 4px 0;
+  font-size: 1.15rem;
+}
+
+.display-records strong {
+  color: var(--ink-blue);
+  font-weight: 400;
+}
+
+.display-records strong::after {
+  content: ':';
+}

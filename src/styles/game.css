@@ -1,0 +1,483 @@
+/* Game Card: layout, score grid and score entry panel (SPEC.md §3.3). */
+
+/* ---------- Layout: exactly one screen tall, only the grid scrolls ---------- */
+
+.game-screen {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--page-pad-top) - var(--page-pad-bottom));
+  min-height: 0;
+}
+
+.game-banner--hint {
+  color: var(--text-soft);
+}
+
+.game-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* Phones in portrait: let the score sheet cover the margin, for more columns. */
+@media (max-width: 599px) {
+  .game-body {
+    margin-left: calc(8px - var(--margin-x) - 12px);
+    margin-right: calc(8px - var(--gutter));
+  }
+}
+
+.score-sheet {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.score-sheet__frame {
+  z-index: 6;
+}
+
+/* The undo toast sits on the sheet, over the names row, clear of the header buttons. */
+.score-sheet > .toast {
+  position: absolute;
+  top: 2px;
+}
+
+/* ---------- Score grid ---------- */
+
+.score-grid-scroll {
+  --sg-round-w: 46px;
+  --sg-col-w: 74px;
+  --sg-row-h: 48px;
+  --sg-head-h: 46px;
+  --sg-foot-h: 56px;
+  --sg-digits: 1.45rem;
+
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* The paper pattern scrolls with the rows. */
+  background-attachment: local;
+  /* scrollIntoView keeps the active cell clear of the sticky parts. */
+  scroll-padding: var(--sg-head-h) 0 var(--sg-foot-h) var(--sg-round-w);
+}
+
+/* Papers with printed rules: the rows themselves are the ruled lines. */
+.score-grid-scroll.paper-lined,
+.score-grid-scroll.paper-legal-yellow,
+.score-grid-scroll.paper-index-card {
+  background-image: none;
+}
+
+/* Landscape phones and anything wider: bigger cells. */
+@media (min-width: 600px) {
+  .score-grid-scroll {
+    --sg-round-w: 54px;
+    --sg-col-w: 92px;
+    --sg-row-h: 50px;
+    --sg-digits: 1.6rem;
+  }
+}
+
+/* Tablets: bigger again. */
+@media (min-width: 760px) and (min-height: 600px) {
+  .score-grid-scroll {
+    --sg-round-w: 60px;
+    --sg-col-w: 112px;
+    --sg-row-h: 58px;
+    --sg-head-h: 54px;
+    --sg-foot-h: 66px;
+    --sg-digits: 1.9rem;
+  }
+}
+
+.score-grid {
+  width: max(100%, calc(var(--sg-round-w) + var(--players, 2) * var(--sg-col-w)));
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.score-grid th,
+.score-grid td {
+  padding: 0;
+  font-weight: 400;
+}
+
+/* Header row: player names. */
+.score-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--sg-head-h);
+  padding: 0 6px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--grid-head);
+  background-color: var(--paper-bg);
+  font-size: calc(1.2rem * var(--hand-scale, 1));
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-grid thead th.sg-corner {
+  left: 0;
+  z-index: 5;
+  width: var(--sg-round-w);
+  border-right: 2px solid var(--grid-margin);
+  font-family: var(--digits);
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+/* Round column. */
+.score-grid .sg-round,
+.score-grid .sg-total-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  border-right: 2px solid var(--grid-margin);
+  background-color: var(--paper-bg);
+}
+
+.score-grid tbody th,
+.score-grid tbody td {
+  height: var(--sg-row-h);
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.score-grid tbody td {
+  border-right: 1px solid var(--grid-col);
+}
+
+.score-grid tbody td:last-child,
+.score-grid thead th:last-child,
+.score-grid tfoot td:last-child {
+  border-right: 0;
+}
+
+/* Totals row: pinned to the bottom under a double rule. */
+.score-grid tfoot th,
+.score-grid tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  height: var(--sg-foot-h);
+  border-top: 3px double var(--grid-head);
+  background-color: var(--paper-bg);
+}
+
+.score-grid tfoot .sg-total-label {
+  z-index: 5;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.sg-round-btn,
+.sg-cell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: var(--sg-row-h);
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sg-round-btn {
+  font-size: 1.15rem;
+  opacity: 0.75;
+}
+
+.sg-round-btn.sg-add {
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  opacity: 0.6;
+}
+
+.sg-cell {
+  overflow: hidden;
+  font-size: var(--sg-digits);
+  line-height: 1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-td.is-active {
+  background: var(--highlighter);
+}
+
+.sg-td.is-active .sg-cell {
+  outline: 2px dashed currentColor;
+  outline-offset: -6px;
+}
+
+/* The "write here" line for the next round. */
+.score-grid .sg-new-row td,
+.score-grid .sg-new-row th {
+  border-bottom: 1.5px dashed var(--grid-line);
+}
+
+.sg-write-here {
+  font-family: var(--hand);
+  font-size: 1rem;
+  opacity: 0.5;
+}
+
+.sg-total {
+  font-size: calc(var(--sg-digits) + 0.1rem);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sg-total .digits {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hand-drawn circle around the leader's total. */
+.sg-leader-ring {
+  color: var(--ink-red);
+}
+
+/* ---------- Score entry panel ---------- */
+
+.entry-panel {
+  flex: none;
+  padding: 10px 12px 12px;
+  background-color: #fffefa;
+  color: var(--ink-blue);
+  font-family: var(--hand);
+}
+
+.entry-panel__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.entry-panel__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.entry-panel__round {
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.entry-panel__name {
+  overflow: hidden;
+  font-size: 1.45rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-panel__value {
+  min-width: 4.5ch;
+  padding: 2px 12px;
+  border-bottom: 2px solid currentColor;
+  color: var(--ink-black);
+  font-size: 2.3rem;
+  line-height: 1.1;
+  text-align: right;
+}
+
+/* Fresh: the old value is "selected", so typing replaces it. */
+.entry-panel__value.is-fresh {
+  background: var(--highlighter);
+}
+
+.entry-panel__blank {
+  opacity: 0.35;
+}
+
+.entry-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entry-panel__incs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.entry-panel__incs .inc-key {
+  flex: 1 1 0;
+  order: var(--portrait-order, 0);
+  min-width: 52px;
+  padding: 0 4px;
+  font-size: 1.2rem;
+}
+
+.entry-panel__pad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 50px;
+  gap: 6px;
+}
+
+.pad-key {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  font-size: 1.45rem;
+}
+
+.pad-key--digit {
+  font-size: 1.7rem;
+}
+
+.pad-key--next {
+  font-size: 1.25rem;
+  white-space: normal;
+}
+
+/* Landscape: the panel sits on the right, full height, beside the grid. */
+@media (orientation: landscape) and (min-width: 600px) {
+  .game-screen.has-panel {
+    padding-right: calc(var(--panel-w) - var(--gutter) + 8px);
+  }
+
+  .entry-panel.card-sheet {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--panel-w);
+    overflow-y: auto;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px))
+      calc(8px + env(safe-area-inset-bottom, 0px)) 14px;
+  }
+
+  .entry-panel__body {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .entry-panel__incs {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    width: 124px;
+  }
+
+  .entry-panel__incs .inc-key {
+    order: 0;
+    min-width: 0;
+    font-size: 1.05rem;
+  }
+
+  .entry-panel__pad {
+    flex: 1;
+    grid-auto-rows: 48px;
+  }
+}
+
+/* ---------- Tablet landscape split view (SPEC.md §3.3) ---------- */
+/* Elsewhere the side column dissolves: only the score pad inside it shows. */
+
+.game-side {
+  display: contents;
+}
+
+.game-side__board {
+  display: none;
+}
+
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) {
+  .game-body {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .game-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+    width: min(420px, 34vw);
+    min-height: 0;
+    padding: 2px 4px 4px;
+    overflow-y: auto;
+  }
+
+  .game-side__board {
+    display: block;
+    flex: none;
+    padding: 8px 6px 6px;
+    background: #fffefb;
+  }
+
+  .game-side__title {
+    margin: 0 8px 4px;
+    color: var(--ink-blue);
+    font-size: 1.35rem;
+  }
+
+  .game-side .leaderboard {
+    --row-h: 56px;
+    --s: 56px;
+  }
+
+  .game-side .lb-row {
+    padding: 2px 10px 2px 4px;
+  }
+
+  /* The pad sits under the standings instead of floating on the right edge. */
+  .game-screen.has-panel {
+    padding-right: 0;
+  }
+
+  .game-side .entry-panel.card-sheet {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: none;
+    width: auto;
+    overflow: visible;
+    padding: 10px 12px 12px;
+  }
+
+  .game-side .entry-panel.is-entering {
+    animation-name: panel-up;
+  }
+}
+
+/* Tablet portrait: keep the pad a comfortable size, centred. */
+@media (min-width: 700px) and (orientation: portrait) {
+  .entry-panel__head,
+  .entry-panel__body {
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+  .entry-panel__pad {
+    grid-auto-rows: 58px;
+  }
+}

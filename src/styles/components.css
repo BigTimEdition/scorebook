@@ -1,0 +1,704 @@
+/* Shared components. */
+
+/* ---------- Rough.js frame ---------- */
+
+.rough-frame {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---------- Sketch buttons ---------- */
+
+.sketch-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 1.15rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--motion) var(--ease);
+}
+
+.sketch-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.sketch-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Primary: a swipe of highlighter behind the label. */
+.sketch-btn--primary {
+  background: linear-gradient(
+    176deg,
+    transparent 14%,
+    var(--highlighter) 14% 86%,
+    transparent 86%
+  );
+}
+
+.sketch-btn--danger {
+  color: var(--ink-red);
+  background: linear-gradient(
+    176deg,
+    transparent 14%,
+    rgba(192, 57, 43, 0.12) 14% 86%,
+    transparent 86%
+  );
+}
+
+.sketch-btn--round {
+  width: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.sketch-btn__label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  line-height: 1;
+}
+
+.sketch-btn__label > svg {
+  flex: none;
+  font-size: 1.3em;
+}
+
+/* ---------- Screen header ---------- */
+
+.screen-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'left right'
+    'title title';
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 20px;
+}
+
+.screen-header__side--left {
+  grid-area: left;
+  justify-self: start;
+}
+
+.screen-header__side--right {
+  grid-area: right;
+  justify-self: end;
+}
+
+.screen-header__title {
+  grid-area: title;
+  min-width: 0;
+}
+
+.screen-header h1 {
+  position: relative;
+  display: inline-block;
+  margin: 6px 0 0;
+  color: var(--ink-blue);
+  font-size: clamp(1.9rem, 7vw, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.screen-header__subtitle {
+  margin: 12px 0 0;
+  color: var(--text-soft);
+}
+
+@media (min-width: 600px) {
+  .screen-header {
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    grid-template-areas: 'left title right';
+    align-items: start;
+  }
+  .screen-header__title {
+    text-align: center;
+  }
+}
+
+/* Compact: one row at every width, title shrinks and truncates. */
+.screen-header.screen-header--compact {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'left title right';
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.screen-header--compact .screen-header__title {
+  text-align: center;
+}
+
+.screen-header--compact h1 {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(1.45rem, 5.5vw, 2rem);
+}
+
+.screen-header--compact .screen-header__text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-header--compact .screen-header__subtitle {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Scribbled underline ---------- */
+
+.scribble-underline {
+  position: absolute;
+  left: -3%;
+  bottom: -11px;
+  width: 106%;
+  height: 13px;
+  color: var(--underline, var(--ink-red));
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* ---------- Paper sheet laid on the page ---------- */
+
+.card-sheet {
+  position: relative;
+  box-shadow: var(--shadow-sheet);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+/* Masking tape strip. */
+.tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 1;
+  width: 88px;
+  height: 24px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(248, 242, 214, 0.78);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  clip-path: polygon(
+    0 10%, 3% 0, 50% 6%, 97% 0, 100% 12%, 98% 34%, 100% 58%, 97% 82%, 100% 100%,
+    52% 94%, 2% 100%, 0 76%, 3% 50%, 0 28%
+  );
+  pointer-events: none;
+}
+
+/* ---------- Template cards (Home grid) ---------- */
+
+.template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 136px;
+  padding: 16px 20px 16px 40px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--motion) var(--ease),
+    box-shadow var(--motion) var(--ease);
+}
+
+.template-card:active {
+  transform: rotate(var(--tilt, 0deg)) scale(0.98);
+  box-shadow: 0 1px 1px rgba(45, 35, 15, 0.12), 0 3px 6px -3px rgba(45, 35, 15, 0.3);
+}
+
+/* Index card: the name sits in the header strip, above the red line at 46px,
+   whatever the font size. */
+.template-card.paper-index-card {
+  padding-top: 10px;
+}
+
+.template-card.paper-index-card .template-card__name,
+.template-preview.paper-index-card .template-preview__head {
+  display: flex;
+  align-items: flex-end;
+  min-height: 34px;
+  margin-bottom: 4px;
+}
+
+.template-card__name {
+  font-size: calc(1.65rem * var(--hand-scale, 1));
+  line-height: 1.1;
+}
+
+/* The start-a-game link covers the whole card; the ⋮ button sits above it. */
+.template-card__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.template-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.template-card__link:focus-visible {
+  outline: none;
+}
+
+.template-card:has(.template-card__link:focus-visible) {
+  outline: 2.5px dashed var(--ink-blue);
+  outline-offset: 4px;
+}
+
+.template-card__link .template-card__name {
+  padding-right: 34px;
+}
+
+.template-card__more {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.35rem;
+  opacity: 0.65;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.template-card__more:hover,
+.template-card__more:focus-visible {
+  opacity: 1;
+}
+
+.template-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: calc(1.1rem * var(--hand-scale, 1));
+}
+
+.template-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.template-card__chip {
+  padding: 1px 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px 880px 999px 920px;
+  font-family: var(--digits);
+  font-size: 1rem;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.template-card--build {
+  justify-content: center;
+}
+
+.template-card__plus {
+  font-size: 2.6rem;
+  line-height: 0.8;
+}
+
+/* ---------- Sticky note (backup reminder) ---------- */
+
+.sticky-note {
+  position: relative;
+  max-width: 560px;
+  margin: 0 4px 22px;
+  padding: 14px 20px;
+  background: #fff7bf;
+  color: var(--ink-pencil);
+  box-shadow: var(--shadow-sheet);
+  transform: rotate(-0.6deg);
+}
+
+.sticky-note__title {
+  margin: 0 0 4px;
+  color: var(--ink-blue);
+  font-size: 1.45rem;
+}
+
+.sticky-note p {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sticky-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ---------- Status / empty notes ---------- */
+
+.status-note,
+.empty-note {
+  color: var(--text-soft);
+  font-size: 1.2rem;
+}
+
+.status-note {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px 4px;
+}
+
+/* ---------- "Reached the target" banner ---------- */
+
+.game-banner {
+  margin: 0 4px 8px;
+  overflow: hidden;
+  color: var(--ink-red);
+  font-size: 1.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-banner strong {
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Modal sheet (form on paper, actions at the top) ---------- */
+
+.modal-sheet {
+  width: min(100vw, 560px);
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0 auto auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  background: #fffefa;
+  box-shadow: 0 14px 40px rgba(30, 25, 15, 0.35);
+  color: var(--ink-blue);
+  font-family: var(--hand);
+  overscroll-behavior: contain;
+}
+
+.modal-sheet::backdrop {
+  background: rgba(40, 35, 25, 0.35);
+}
+
+/* Roomy screens: float it in the middle instead of hanging from the top. */
+@media (min-width: 600px) and (min-height: 640px) {
+  .modal-sheet {
+    max-height: min(88dvh, 900px);
+    margin: auto;
+  }
+}
+
+.modal-sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 2px solid rgba(214, 69, 65, 0.55);
+  background: #fffefa;
+}
+
+.modal-sheet__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.5rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-sheet__body {
+  padding: 8px 16px 20px;
+}
+
+.modal-sheet__hint {
+  margin: 4px 0 8px;
+  color: var(--text-soft);
+  font-size: 1.05rem;
+}
+
+/* Whole-round entry */
+.round-entry {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-entry__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  border-bottom: 1.5px solid rgba(86, 136, 204, 0.35);
+}
+
+.round-entry__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.round-entry__name {
+  overflow: hidden;
+  font-size: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-entry__total {
+  color: var(--text-soft);
+  font-size: 1rem;
+}
+
+.round-entry__sign {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1.5px solid currentColor;
+  border-radius: 50% 46% 52% 48%;
+  background: transparent;
+  color: var(--ink-blue);
+  font-size: 1.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.round-entry__sign[aria-pressed='true'] {
+  background: var(--highlighter);
+}
+
+.round-entry__input {
+  flex: none;
+  width: 6.2ch;
+  height: var(--tap);
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px dashed var(--ink-blue);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-black);
+  font-size: 1.9rem;
+  text-align: right;
+  outline: none;
+}
+
+.round-entry__input:focus {
+  border-bottom-style: solid;
+  background: rgba(255, 226, 77, 0.3);
+}
+
+.round-entry__input::placeholder {
+  color: var(--text-soft);
+  opacity: 0.5;
+}
+
+/* Record entry */
+.record-sheet__who {
+  margin: 4px 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.record-sheet__who legend,
+.record-sheet__label {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink-blue);
+  font-size: 1.3rem;
+}
+
+.record-sheet__text {
+  display: block;
+  width: 100%;
+  min-height: calc(3 * 30px + 8px);
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  /* Write on ruled lines. */
+  background: repeating-linear-gradient(to bottom, transparent 0 29px, rgba(86, 136, 204, 0.45) 29px 30px);
+  background-attachment: local;
+  color: var(--ink-blue);
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  line-height: 30px;
+  resize: vertical;
+}
+
+.record-sheet__text:focus-visible {
+  background-color: rgba(255, 226, 77, 0.18);
+}
+
+.record-sheet__text::placeholder {
+  color: var(--text-soft);
+  opacity: 0.65;
+}
+
+/* ---------- Toast (sticky note at the top) ---------- */
+
+.toast {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Size to the text; left: 50% would otherwise cap it at half the screen. */
+  width: max-content;
+  max-width: min(94vw, 480px);
+  padding: 2px 4px 2px 16px;
+  background: #fff7bf;
+  box-shadow: var(--shadow-sheet);
+  color: var(--ink-pencil);
+  font-size: 1.15rem;
+  transform: translateX(-50%) rotate(-0.6deg);
+  animation: toast-in var(--motion) var(--ease);
+}
+
+.toast--bottom {
+  top: auto;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) rotate(-0.6deg);
+  }
+}
+
+.toast__message {
+  min-width: 0;
+  padding: 6px 0;
+  line-height: 1.2;
+}
+
+.toast__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-blue);
+  font-family: var(--hand);
+  font-size: 1.15rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.toast__action svg {
+  font-size: 1.2em;
+}
+
+/* ---------- Confirm dialog (index card) ---------- */
+
+.confirm-dialog {
+  width: min(92vw, 420px);
+  padding: 0;
+  border: 0;
+  box-shadow: 0 14px 40px rgba(30, 25, 15, 0.35);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(40, 35, 25, 0.35);
+}
+
+.confirm-dialog__body {
+  padding: 8px 22px 16px;
+}
+
+/* The title sits in the index card's header strip, above the red line. */
+.confirm-dialog h2 {
+  display: flex;
+  align-items: flex-end;
+  min-height: 34px;
+  margin: 0 0 18px;
+  color: var(--ink-blue);
+  font-size: 1.5rem;
+}
+
+.confirm-dialog__text {
+  font-size: 1.2rem;
+  line-height: 26px;
+}
+
+.confirm-dialog__text p {
+  margin: 0 0 8px;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 4px;
+}
+
+/* "Later" next to a toast's main action. */
+.toast__action--quiet {
+  color: var(--text-soft);
+}

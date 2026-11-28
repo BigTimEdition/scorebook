@@ -1,0 +1,136 @@
+/* Design tokens and base element styles. */
+
+:root {
+  /* Notebook page */
+  --page: #fbfaf4;
+  --rule-blue: rgba(86, 136, 204, 0.3);
+  --margin-red: rgba(214, 69, 65, 0.55);
+  --rule-gap: 32px;
+  --header-band: 72px;
+  --margin-x: calc(40px + env(safe-area-inset-left, 0px));
+
+  /* Inks (SPEC.md §4) */
+  --ink-pencil: #4a4a4a;
+  --ink-blue: #1f3a93;
+  --ink-black: #1a1a1a;
+  --ink-red: #c0392b;
+  --ink-marker: #2d2d2d;
+  /* Leaderboard "moved up" arrows */
+  --ink-green: #1d7a3a;
+
+  /* Text on the notebook page */
+  --text: #24272d;
+  --text-soft: #545a64;
+  --ink: var(--ink-blue);
+
+  /* Type. Score digits always use a legible face, whatever the card's font. */
+  --hand: 'Patrick Hand', 'Kalam', cursive;
+  --digits: 'Patrick Hand', 'Kalam', cursive;
+
+  /* Paper laid on the page */
+  --shadow-sheet: 0 1px 1px rgba(45, 35, 15, 0.1), 0 7px 14px -7px rgba(45, 35, 15, 0.35);
+  --highlighter: rgba(255, 226, 77, 0.65);
+
+  /* Layout */
+  --tap: 48px;
+  --gutter: 16px;
+  --page-pad-top: calc(12px + env(safe-area-inset-top, 0px));
+  --page-pad-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  /* Score entry side panel width (landscape) */
+  --panel-w: min(440px, 50vw);
+
+  /* Motion (SPEC.md §4: quick and subtle) */
+  --motion: 180ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --margin-x: calc(64px + env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--page);
+  color: var(--text);
+  font-family: var(--hand);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+a {
+  color: var(--ink-blue);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2.5px dashed var(--ink-blue);
+  outline-offset: 3px;
+}
+
+.digits {
+  font-family: var(--digits);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 419px) {
+  .hide-narrow {
+    display: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

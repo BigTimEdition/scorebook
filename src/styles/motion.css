@@ -1,0 +1,220 @@
+/*
+ * Motion and finishing touches (SPEC.md §4): quick and subtle, 150–350 ms.
+ * The global prefers-reduced-motion rule in global.css shortens every
+ * animation here to nothing; JS-driven effects check it themselves.
+ */
+
+/* Screens fade in. Opacity only: a transform here would trap fixed-position
+   children (toasts, the landscape score pad) inside the screen. */
+.screen {
+  animation: screen-in 180ms var(--ease) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Dialogs, sheets and menus slide in ---------- */
+
+dialog[open] {
+  animation: dialog-in 200ms var(--ease);
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 200ms ease-out;
+}
+
+/* On phones the card menu rises from the bottom edge. */
+.action-menu[open] {
+  animation-name: menu-up;
+}
+
+@media (min-width: 600px) and (min-height: 500px) {
+  .action-menu[open] {
+    animation-name: dialog-in;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes menu-up {
+  from {
+    opacity: 0.4;
+    transform: translateY(60px);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Positioning for the Rough.js frames drawn inside them. */
+.modal-sheet__form,
+.confirm-dialog__body,
+.action-menu__body {
+  position: relative;
+}
+
+/* The score pad slides up (portrait) or in from the right (landscape) when it opens. */
+.entry-panel.is-entering {
+  animation: panel-up 200ms var(--ease);
+}
+
+@keyframes panel-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 600px) {
+  .entry-panel.is-entering {
+    animation-name: panel-in-right;
+  }
+}
+
+@keyframes panel-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+
+/* ---------- Winner stamp thumps down ---------- */
+
+.winner-stamp.is-stamping {
+  animation: stamp-in 340ms cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-11deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-2.5deg);
+  }
+}
+
+/* ---------- Crossed out before it disappears (SPEC.md §4) ---------- */
+
+.is-striking {
+  position: relative;
+  pointer-events: none;
+  animation: strike-fade 340ms ease-in forwards;
+}
+
+.is-striking::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.5px);
+  right: 3%;
+  left: 3%;
+  z-index: 8;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink-red);
+  pointer-events: none;
+  transform: rotate(-1.5deg) scaleX(0);
+  transform-origin: left center;
+  animation: strike-line 210ms cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes strike-line {
+  to {
+    transform: rotate(-1.5deg) scaleX(1);
+  }
+}
+
+@keyframes strike-fade {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+
+/* Table rows: strike each cell so the line runs straight across the row. */
+.score-grid tr.is-striking {
+  animation: none;
+}
+
+.score-grid tr.is-striking::after {
+  content: none;
+}
+
+.score-grid tr.is-striking > td {
+  position: relative;
+}
+
+.score-grid tr.is-striking > th,
+.score-grid tr.is-striking > td {
+  animation: strike-fade 340ms ease-in forwards;
+}
+
+.score-grid tr.is-striking > th::after,
+.score-grid tr.is-striking > td::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.5px);
+  right: 0;
+  left: 0;
+  z-index: 8;
+  height: 3px;
+  background: var(--ink-red);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: strike-cell 210ms linear forwards;
+}
+
+@keyframes strike-cell {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Error screen ---------- */
+
+.error-screen {
+  max-width: 560px;
+  padding-top: 24px;
+}
+
+.error-screen__title {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 18px;
+  color: var(--ink-blue);
+  font-size: 2.2rem;
+}
+
+.error-screen__details {
+  margin-top: 18px;
+  color: var(--text-soft);
+}
+
+.error-screen__details pre {
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+/* ---------- Leaderboard arrows (Rough.js) ---------- */
+
+.rough-arrow {
+  overflow: visible;
+}

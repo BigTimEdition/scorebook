@@ -1,0 +1,83 @@
+/* The notebook page behind every screen (SPEC.md §4). */
+
+.notebook {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--page);
+  background-image:
+    /* red margin line */
+    linear-gradient(
+      90deg,
+      transparent calc(var(--margin-x) - 1px),
+      var(--margin-red) calc(var(--margin-x) - 1px) calc(var(--margin-x) + 1px),
+      transparent calc(var(--margin-x) + 1px)
+    ),
+    /* blank header band above the first rule */
+    linear-gradient(var(--page), var(--page)),
+    /* blue ruled lines */
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--rule-gap) - 1px),
+      var(--rule-blue) calc(var(--rule-gap) - 1px) var(--rule-gap)
+    );
+  background-size:
+    100% 100%,
+    100% var(--header-band),
+    100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Paper grain: SVG noise, sitting under the content so it never hurts legibility. */
+.notebook::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.36  0 0 0 0 0.24  0 0 0 0.11 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+
+/* Three-hole punch on the left edge. Hidden on narrow phones. */
+.notebook__holes {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+
+.notebook__hole {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #cfc9b9, #b3ac99);
+  box-shadow:
+    inset 1.5px 2px 3px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 599px) {
+  .notebook__holes {
+    display: none;
+  }
+}
+
+.notebook__page {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  padding-top: var(--page-pad-top);
+  padding-right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+  padding-bottom: var(--page-pad-bottom);
+  padding-left: calc(var(--margin-x) + 12px);
+}
+
+/* The Game Card fills exactly one screen; only its grid scrolls. */
+.notebook__page:has(> .game-screen) {
+  --page-pad-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  max-width: none;
+}
