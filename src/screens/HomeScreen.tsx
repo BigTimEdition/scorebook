@@ -9,6 +9,7 @@ import { SketchButton, SketchLink } from '../components/SketchButton';
 import { LoadingNote } from '../components/StatusNote';
 import { BuildCardTile, TemplateCard } from '../components/TemplateCard';
 import { Toast } from '../components/Toast';
+import { useCardRules } from '../components/useCardRules';
 import { deleteTemplate, putTemplate, restoreBuiltIn } from '../db/actions';
 import { builtInOriginal, isBuiltInModified } from '../db/builtins';
 import { useBackupStatus, useLastGame, useTemplates } from '../db/hooks';
@@ -35,10 +36,12 @@ export function HomeScreen() {
   const showToast = (message: string, undo?: () => void) =>
     setToast({ id: ++toastId.current, message, undo });
   const { strike, isStriking } = useStrike();
+  const cardRules = useCardRules();
 
   const menuActions = (t: Template): MenuAction[] => {
     const actions: MenuAction[] = [
       { label: 'Start a game', onSelect: () => navigate(`/play/${t.id}`) },
+      ...cardRules.actionsFor(t, t.id),
       { label: 'Edit', onSelect: () => navigate(`/templates/${t.id}/edit`) },
       { label: 'Duplicate', onSelect: () => navigate(`/templates/new?from=${encodeURIComponent(t.id)}`) },
     ];
@@ -118,6 +121,8 @@ export function HomeScreen() {
         note={menuFor?.isBuiltIn ? 'Built-in cards can be edited and copied, but not deleted.' : undefined}
         onClose={() => setMenuFor(null)}
       />
+
+      {cardRules.dialogs}
 
       <ConfirmDialog
         open={deleting !== null}

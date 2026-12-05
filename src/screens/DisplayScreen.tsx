@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
+import { ActionMenu } from '../components/ActionMenu';
+import { DoodlePad } from '../components/DoodlePad';
 import { FinishGameDialog } from '../components/FinishGameDialog';
-import { BackIcon, PlusIcon, TrophyIcon } from '../components/Icons';
+import { BackIcon, PencilIcon, PlusIcon, TrophyIcon } from '../components/Icons';
 import { Leaderboard } from '../components/Leaderboard';
 import { RecordSheet } from '../components/RecordSheet';
 import { RoughFrame } from '../components/RoughFrame';
@@ -14,6 +16,7 @@ import { Toast } from '../components/Toast';
 import { WinnerStamp } from '../components/WinnerStamp';
 import { addRecord } from '../db/actions';
 import { db } from '../db/db';
+import type { DoodleStroke } from '../db/types';
 import { useGameRecords, usePlayers } from '../db/hooks';
 import {
   addRound,
@@ -29,6 +32,9 @@ import { useGameEditor } from '../game/useGameEditor';
 import { formatNumber, plural } from '../lib/format';
 import { roughSeed } from '../lib/hash';
 import { useWakeLock } from '../lib/useWakeLock';
+
+/** The easter egg: tap this player's name on the leaderboard to doodle. */
+const DOODLER = 'ada';
 
 interface ToastState {
   id: number;
@@ -48,6 +54,8 @@ export function DisplayScreen() {
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [justFinished, setJustFinished] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [nameMenu, setNameMenu] = useState<string | null>(null);
+  const [doodling, setDoodling] = useState(false);
   const toastId = useRef(0);
   const showToast = (message: string, undo?: () => void) =>
     setToast({ id: ++toastId.current, message, undo });
@@ -69,6 +77,16 @@ export function DisplayScreen() {
   const sums = totals(game);
   const finished = game.status === 'finished';
   const winners = game.winnerIds ?? [];
+
+  const doodle = game.doodle ?? [];
+  const doodlerIds = game.playerIds.filter((id) => nameOf(id).trim().toLocaleLowerCase() === DOODLER);
+  const setDoodle = (change: (strokes: DoodleStroke[]) => DoodleStroke[]) =>
+    update((g) => ({ ...g, doodle: change(g.doodle ?? []) }));
+  const clearDoodle = () => {
+    const before = doodle;
+    setDoodle(() => []);
+    showToast('Doodle erased', () => setDoodle(() => before));
+  };
 
   const saveRound = (scores: Record<string, number | null>) => {
     const index = game.rounds.length;
@@ -160,7 +178,7 @@ export function DisplayScreen() {
 
       <section className="display-board card-sheet" aria-label="Standings">
         <RoughFrame seed={roughSeed(`board:${game.id}`)} strokeWidth={1.4} inset={3} className="display-board__frame" />
-        <Leaderboard rows={rows} hasScores={scored} />
+        <Leaderboard rows={rows} hasScores={scored} tappableIds={doodlerIds} onNameTap={setNameMenu} />
         {!scored ? <p className="display-board__empty">No scores yet. Tap + Round to add the first one.</p> : null}
       </section>
 
@@ -186,6 +204,25 @@ export function DisplayScreen() {
           </ul>
         </section>
       ) : null}
+
+      <DoodlePad
+        strokes={doodle}
+        editing={doodling}
+        onAddStroke={(stroke) => setDoodle((strokes) => [...strokes, stroke])}
+        onUndo={() => setDoodle((strokes) => strokes.slice(0, -1))}
+        onClear={clearDoodle}
+        onDone={() => setDoodling(false)}
+      />
+
+      <ActionMenu
+        open={nameMenu !== null}
+        title={nameMenu ? nameOf(nameMenu) : ''}
+        actions={[
+          { label: doodle.length ? 'Doodle more' : 'Doodle', icon: <PencilIcon />, onSelect: () => setDoodling(true) },
+          ...(doodle.length ? [{ label: 'Erase doodle', destructive: true, onSelect: clearDoodle }] : []),
+        ]}
+        onClose={() => setNameMenu(null)}
+      />
 
       {toast ? (
         <Toast

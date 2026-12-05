@@ -163,3 +163,72 @@
 .display-records strong::after {
   content: ':';
 }
+
+/* A tappable name looks exactly like the others (it's an easter egg). */
+.lb-name--tap {
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ---------- Doodle (under the leaderboard) ---------- */
+
+.doodle {
+  margin: 4px 0 0;
+}
+
+.doodle__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 4px 8px;
+}
+
+.doodle__hint {
+  flex: 1 1 auto;
+  color: var(--text-soft);
+  font-size: 1.15rem;
+}
+
+.doodle__pad {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* While drawing: the finger draws instead of scrolling. */
+.doodle.is-editing .doodle__pad {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* …and a faint dashed edge round the area that takes ink. */
+.doodle.is-editing .doodle__ink {
+  outline: 1.5px dashed rgba(31, 58, 147, 0.3);
+  outline-offset: -2px;
+}
+
+.doodle__ink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.doodle__ink path {
+  fill: none;
+  stroke: var(--ink-black);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

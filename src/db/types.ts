@@ -38,6 +38,10 @@ export interface Template {
   increments: number[];
   allowNegative: boolean;
   style: CardStyle;
+  /** Link to the official rules. Empty string: the player removed it. */
+  rulesUrl?: string;
+  /** How this table plays it differently, in the player's own words. */
+  houseRules?: string;
   isBuiltIn: boolean;
   createdAt: number;
   updatedAt: number;
@@ -75,7 +79,15 @@ export interface Game {
   startedAt: number;
   updatedAt: number;
   finishedAt?: number;
+  /** Easter-egg drawing under the leaderboard (see DoodlePad). */
+  doodle?: DoodleStroke[];
 }
+
+/**
+ * One pen stroke as flat [x0, y0, x1, y1, …], both divided by the drawing
+ * area's width, so the doodle keeps its shape on any screen.
+ */
+export type DoodleStroke = number[];
 
 /**
  * A free-text record ("Went out on the first hand").

@@ -13,9 +13,10 @@ import { SketchButton, SketchLink } from '../components/SketchButton';
 import { LoadingNote, MissingNote } from '../components/StatusNote';
 import { TargetBanner } from '../components/TargetBanner';
 import { Toast } from '../components/Toast';
+import { useCardRules } from '../components/useCardRules';
 import { WinnerStamp } from '../components/WinnerStamp';
 import { db } from '../db/db';
-import { usePlayers } from '../db/hooks';
+import { usePlayers, useTemplate } from '../db/hooks';
 import type { Game } from '../db/types';
 import {
   deleteRound,
@@ -52,6 +53,9 @@ export function GameScreen() {
   const navigate = useNavigate();
   const { game, gameRef, update, undoEntry, setUndo, undo } = useGameEditor(gameId);
   const players = usePlayers(game?.playerIds);
+  // The saved card (for its rule book link and house rules); null if it was deleted.
+  const liveTemplate = useTemplate(game?.templateId);
+  const cardRules = useCardRules();
   useWakeLock(Boolean(game));
 
   const playerIds = game?.playerIds;
@@ -196,11 +200,14 @@ export function GameScreen() {
     setUndo({ label: 'Game reopened', revert: (current) => ({ ...current, status: 'finished', ...before }) });
   };
 
-  const menuActions: MenuAction[] = finished
-    ? [{ label: 'Reopen game', onSelect: reopen }]
-    : hasAnyScore(game)
-      ? [{ label: 'Finish game…', onSelect: () => setConfirmFinish(true) }]
-      : [];
+  const menuActions: MenuAction[] = [
+    ...cardRules.actionsFor(liveTemplate ?? template, liveTemplate ? liveTemplate.id : null),
+    ...(finished
+      ? [{ label: 'Reopen game', onSelect: reopen }]
+      : hasAnyScore(game)
+        ? [{ label: 'Finish game…', onSelect: () => setConfirmFinish(true) }]
+        : []),
+  ];
 
   const onChange = (value: number | null) => {
     const t = targetRef.current;
@@ -387,6 +394,8 @@ export function GameScreen() {
         note={!finished && !hasAnyScore(game) ? 'Enter some scores before finishing the game.' : undefined}
         onClose={() => setMenuOpen(false)}
       />
+
+      {cardRules.dialogs}
     </div>
   );
 }

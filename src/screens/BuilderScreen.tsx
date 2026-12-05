@@ -14,6 +14,7 @@ import {
   addIncrement,
   draftFromTemplate,
   fieldsFromDraft,
+  MAX_HOUSE_RULES_LENGTH,
   MAX_INCREMENTS,
   MAX_NAME_LENGTH,
   newDraft,
@@ -312,6 +313,57 @@ function BuilderForm({ initial, editing }: { initial: TemplateDraft; editing: Te
             <legend className="field__label">Look</legend>
             <StylePicker value={draft.style} onChange={(style) => set('style', style)} name="card-style" />
           </fieldset>
+
+          <div className="field">
+            <label htmlFor="card-rules-url" className="field__label">
+              Rule book link <span className="field__optional">(optional)</span>
+            </label>
+            <input
+              id="card-rules-url"
+              className="write-line"
+              type="url"
+              inputMode="url"
+              value={draft.rulesUrl}
+              placeholder="https://…"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="done"
+              aria-invalid={showErrors && Boolean(errors.rulesUrl)}
+              aria-describedby="card-rules-url-help"
+              onChange={(e) => set('rulesUrl', e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+            />
+            <p id="card-rules-url-help" className={showErrors && errors.rulesUrl ? 'field__error' : 'field__help'}>
+              {showErrors && errors.rulesUrl
+                ? errors.rulesUrl
+                : 'The official rules, opened from the game’s ⋮ menu → Rule book.'}
+            </p>
+          </div>
+
+          <div className="field">
+            <label htmlFor="card-house-rules" className="field__label">
+              House rules <span className="field__optional">(optional)</span>
+            </label>
+            <textarea
+              id="card-house-rules"
+              className="lined-textarea"
+              value={draft.houseRules}
+              maxLength={MAX_HOUSE_RULES_LENGTH}
+              rows={5}
+              placeholder="e.g. Jokers are wild. You can’t go out on your first turn."
+              aria-describedby="card-house-rules-help"
+              onChange={(e) => set('houseRules', e.target.value)}
+            />
+            <p id="card-house-rules-help" className="field__help">
+              How you play it differently at your table. Guests can read them from the game’s ⋮ menu.
+            </p>
+          </div>
 
           {saveError ? (
             <p className="field__error" role="alert">

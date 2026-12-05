@@ -7,6 +7,7 @@ export const MAX_NAME_LENGTH = 32;
 /** Quick-tap buttons per card. More won't fit the entry sheet nicely. */
 export const MAX_INCREMENTS = 4;
 export const DEFAULT_INCREMENTS = [1, 5, 10];
+export const MAX_HOUSE_RULES_LENGTH = 2000;
 
 export interface TemplateDraft {
   name: string;
@@ -16,17 +17,21 @@ export interface TemplateDraft {
   increments: number[];
   allowNegative: boolean;
   style: CardStyle;
+  /** Raw text of the rule book link ("" = none). */
+  rulesUrl: string;
+  houseRules: string;
 }
 
 export interface DraftErrors {
   name?: string;
   target?: string;
+  rulesUrl?: string;
 }
 
 /** The fields a draft fills in on a Template. */
 export type TemplateFields = Pick<
   Template,
-  'name' | 'winCondition' | 'targetScore' | 'increments' | 'allowNegative' | 'style'
+  'name' | 'winCondition' | 'targetScore' | 'increments' | 'allowNegative' | 'style' | 'rulesUrl' | 'houseRules'
 >;
 
 export function newDraft(style: CardStyle): TemplateDraft {
@@ -37,6 +42,8 @@ export function newDraft(style: CardStyle): TemplateDraft {
     increments: [...DEFAULT_INCREMENTS],
     allowNegative: false,
     style: { ...style },
+    rulesUrl: '',
+    houseRules: '',
   };
 }
 
@@ -48,6 +55,8 @@ export function draftFromTemplate(template: Template, nameSuffix = ''): Template
     increments: [...template.increments],
     allowNegative: template.allowNegative,
     style: { ...template.style },
+    rulesUrl: template.rulesUrl ?? '',
+    houseRules: template.houseRules ?? '',
   };
 }
 
@@ -64,17 +73,43 @@ export function parseTarget(text: string): number | undefined | 'invalid' {
   return n >= 1 && n <= MAX_SCORE ? n : 'invalid';
 }
 
+/**
+ * "" → "" (no link). A bare address like pagat.com/rummy gets https:// added.
+ * Anything that isn't an http(s) web address is 'invalid'.
+ */
+export function parseRulesUrl(text: string): string | 'invalid' {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(withScheme);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return 'invalid';
+    if (!url.hostname.includes('.')) return 'invalid';
+    return url.href;
+  } catch {
+    return 'invalid';
+  }
+}
+
 export function validateDraft(draft: TemplateDraft): DraftErrors {
   const errors: DraftErrors = {};
   if (!cleanTemplateName(draft.name)) errors.name = 'Give the card a name.';
   if (parseTarget(draft.targetText) === 'invalid') {
     errors.target = `Use a whole number from 1 to ${MAX_SCORE.toLocaleString()}, or leave it blank.`;
   }
+  if (parseRulesUrl(draft.rulesUrl) === 'invalid') {
+    errors.rulesUrl = 'That doesn’t look like a web address. Paste the whole link, like https://www.pagat.com/…';
+  }
   return errors;
 }
 
 export function isDraftValid(draft: TemplateDraft): boolean {
   return Object.keys(validateDraft(draft)).length === 0;
+}
+
+function rulesUrlOrEmpty(text: string): string {
+  const url = parseRulesUrl(text);
+  return url === 'invalid' ? '' : url;
 }
 
 export function fieldsFromDraft(draft: TemplateDraft): TemplateFields {
@@ -86,6 +121,8 @@ export function fieldsFromDraft(draft: TemplateDraft): TemplateFields {
     increments: [...draft.increments],
     allowNegative: draft.allowNegative,
     style: { ...draft.style },
+    rulesUrl: rulesUrlOrEmpty(draft.rulesUrl),
+    houseRules: draft.houseRules.trim().slice(0, MAX_HOUSE_RULES_LENGTH),
   };
 }
 
@@ -109,5 +146,11 @@ export function sameDraft(a: TemplateDraft, b: TemplateDraft): boolean {
 }
 
 function fieldsFromDraftLoose(d: TemplateDraft) {
-  return { ...d, name: cleanTemplateName(d.name), targetText: d.targetText.trim() };
+  return {
+    ...d,
+    name: cleanTemplateName(d.name),
+    targetText: d.targetText.trim(),
+    rulesUrl: d.rulesUrl.trim(),
+    houseRules: d.houseRules.trim(),
+  };
 }

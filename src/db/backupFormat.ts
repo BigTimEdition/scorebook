@@ -1,5 +1,6 @@
 // Backup file format, validation and merge rules (SPEC.md §3.7).
 // Pure functions only, so they can be unit-tested without IndexedDB.
+import { parseRulesUrl } from '../game/templateDraft';
 import { DEFAULT_STYLE, FONT_OPTIONS, INK_OPTIONS, PAPER_OPTIONS } from '../lib/style';
 import type { AppSettings, CardStyle, Game, MiscRecord, Player, Round, Template } from './types';
 
@@ -73,6 +74,11 @@ function readTemplate(v: unknown): Template | null {
     updatedAt: isNum(v.updatedAt) ? v.updatedAt : 0,
   };
   if (isNum(v.targetScore)) template.targetScore = v.targetScore;
+  if (typeof v.rulesUrl === 'string') {
+    const url = parseRulesUrl(v.rulesUrl);
+    template.rulesUrl = url === 'invalid' ? '' : url;
+  }
+  if (typeof v.houseRules === 'string') template.houseRules = v.houseRules;
   return template;
 }
 
@@ -122,6 +128,9 @@ function readGame(v: unknown): Game | null {
   };
   if (Array.isArray(v.winnerIds) && v.winnerIds.every(isId)) game.winnerIds = v.winnerIds;
   if (isNum(v.finishedAt)) game.finishedAt = v.finishedAt;
+  if (Array.isArray(v.doodle) && v.doodle.every((stroke) => Array.isArray(stroke) && stroke.every(isNum))) {
+    game.doodle = v.doodle;
+  }
   return game;
 }
 

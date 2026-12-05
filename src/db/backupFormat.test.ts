@@ -46,6 +46,21 @@ describe('backup files', () => {
     expect(parsed.settings?.defaultStyle.paper).toBe('graph');
   });
 
+  it('keeps rule book links, house rules and doodles', () => {
+    const card = { ...makeGame().templateSnapshot, rulesUrl: 'https://www.pagat.com/rummy/rummy.html', houseRules: 'Aces high' };
+    const doodled = { ...game('g1', ['a', 'b']), doodle: [[0.1, 0.2, 0.3, 0.4], [0.5, 0.5]] };
+    const file = makeBackup(data({ templates: [card], games: [doodled] }), undefined, 1);
+    const parsed = parseBackup(JSON.stringify(file));
+    expect(parsed.data.templates[0]).toMatchObject({ rulesUrl: card.rulesUrl, houseRules: 'Aces high' });
+    expect(parsed.data.games[0].doodle).toEqual(doodled.doodle);
+  });
+
+  it('drops a rule link that is not a web page', () => {
+    const card = { ...makeGame().templateSnapshot, rulesUrl: 'javascript:alert(1)' };
+    const parsed = parseBackup(JSON.stringify(makeBackup(data({ templates: [card] }), undefined, 1)));
+    expect(parsed.data.templates[0].rulesUrl).toBe('');
+  });
+
   it('rejects files that are not Scorebook backups', () => {
     expect(() => parseBackup('not json')).toThrow(BackupError);
     expect(() => parseBackup('{"hello": 1}')).toThrow(/isn’t a Scorebook backup/);

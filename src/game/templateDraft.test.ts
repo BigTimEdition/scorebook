@@ -6,6 +6,7 @@ import {
   fieldsFromDraft,
   MAX_INCREMENTS,
   newDraft,
+  parseRulesUrl,
   parseTarget,
   sameDraft,
   validateDraft,
@@ -62,6 +63,8 @@ describe('draftFromTemplate', () => {
       increments: [1, 13],
       allowNegative: false,
       style: { paper: 'legal-yellow', ink: 'black-pen', font: 'caveat' },
+      rulesUrl: 'https://www.pagat.com/reverse/hearts.html',
+      houseRules: 'Shooting the moon: everyone else takes 26.',
       isBuiltIn: true,
       createdAt: 0,
       updatedAt: 0,
@@ -76,7 +79,28 @@ describe('draftFromTemplate', () => {
       increments: [1, 13],
       allowNegative: false,
       style: t.style,
+      rulesUrl: t.rulesUrl,
+      houseRules: t.houseRules,
     });
+  });
+});
+
+describe('parseRulesUrl', () => {
+  it('accepts web links and adds https:// to bare addresses', () => {
+    expect(parseRulesUrl('')).toBe('');
+    expect(parseRulesUrl('  https://www.pagat.com/rummy/rummy.html ')).toBe('https://www.pagat.com/rummy/rummy.html');
+    expect(parseRulesUrl('pagat.com/draw/golf.html')).toBe('https://pagat.com/draw/golf.html');
+  });
+
+  it('rejects things that are not web pages', () => {
+    expect(parseRulesUrl('javascript:alert(1)')).toBe('invalid');
+    expect(parseRulesUrl('just some words')).toBe('invalid');
+    expect(parseRulesUrl('ftp://example.com/rules')).toBe('invalid');
+  });
+
+  it('flags a bad link as a form error', () => {
+    const draft = { ...newDraft({ paper: 'lined', ink: 'blue-pen', font: 'kalam' }), name: 'X', rulesUrl: 'nope' };
+    expect(validateDraft(draft).rulesUrl).toBeDefined();
   });
 });
 

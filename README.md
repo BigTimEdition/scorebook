@@ -70,6 +70,19 @@ an update notice that never appears mid-game, and Settings → Backup (save / sh
 with merge-or-replace and Undo) plus a gentle Home reminder after two weeks without a backup.
 Each screen is its own chunk and the libraries are split out, so no file is over 320 KB.
 
+**After launch (rules, new cards, doodles):**
+
+- Every card can carry a **Rule book** link (official rules, opened in a new tab) and
+  **House rules** (free text for guests). Both are in the game's ⋮ menu and the Home card
+  menu, and editable in Build a Card. House rules live on the card, so every game of it
+  shows the latest version; they don't count as "modified" for Restore original.
+- New built-ins: **Skull King**, **Hand and Foot**, **Mexican Train**. `ensureBuiltIns()`
+  runs at startup and adds missing built-ins and rule links to older databases, without
+  refilling a link the player removed.
+- Easter egg: in Display Mode, tap **Ada**'s name → **Doodle** to draw in pen under the
+  leaderboard. The doodle is saved on the game (and in backups); points are stored in
+  pad-widths, and a doodle drawn on a tall screen shrinks to fit a wide one.
+
 ## Deploy (GitHub Pages)
 
 `.github/workflows/deploy.yml` builds, tests and publishes on every push to `main`.

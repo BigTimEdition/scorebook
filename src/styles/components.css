@@ -559,7 +559,8 @@
   font-size: 1.3rem;
 }
 
-.record-sheet__text {
+.record-sheet__text,
+.lined-textarea {
   display: block;
   width: 100%;
   min-height: calc(3 * 30px + 8px);
@@ -577,11 +578,13 @@
   resize: vertical;
 }
 
-.record-sheet__text:focus-visible {
+.record-sheet__text:focus-visible,
+.lined-textarea:focus-visible {
   background-color: rgba(255, 226, 77, 0.18);
 }
 
-.record-sheet__text::placeholder {
+.record-sheet__text::placeholder,
+.lined-textarea::placeholder {
   color: var(--text-soft);
   opacity: 0.65;
 }
@@ -701,4 +704,40 @@
 /* "Later" next to a toast's main action. */
 .toast__action--quiet {
   color: var(--text-soft);
+}
+
+/* ---------- House rules (an index card to hand to a guest) ---------- */
+
+.house-rules {
+  width: min(94vw, 600px);
+}
+
+.house-rules__text,
+.house-rules__empty {
+  max-height: min(60dvh, 520px);
+  margin: 0;
+  overflow-y: auto;
+  font-size: 1.4rem;
+  line-height: 30px;
+  overscroll-behavior: contain;
+}
+
+.house-rules__text {
+  color: var(--ink-blue);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.house-rules__empty {
+  color: var(--text-soft);
+  font-size: 1.2rem;
+}
+
+.house-rules__input {
+  min-height: calc(6 * 30px + 8px);
+  max-height: 50dvh;
+}
+
+.rules-link__input {
+  width: 100%;
 }

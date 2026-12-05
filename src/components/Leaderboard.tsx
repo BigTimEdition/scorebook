@@ -14,6 +14,9 @@ interface LeaderboardProps {
   rows: LeaderboardRow[];
   /** False before any score is entered: everyone is tied, so nobody is circled. */
   hasScores: boolean;
+  /** Players whose name can be tapped (looks the same as any other name). */
+  tappableIds?: string[];
+  onNameTap?: (playerId: string) => void;
 }
 
 function ordinal(n: number) {
@@ -50,7 +53,7 @@ function Movement({ movement, seed }: { movement: number | null; seed: number })
  * Ranked list for Display Mode. Rows slide to their new places when the
  * order changes.
  */
-export function Leaderboard({ rows, hasScores }: LeaderboardProps) {
+export function Leaderboard({ rows, hasScores, tappableIds = [], onNameTap }: LeaderboardProps) {
   const listRef = useRef<HTMLOListElement>(null);
   useFlipList(listRef, rows.map((r) => r.playerId).join('|'));
 
@@ -79,9 +82,15 @@ export function Leaderboard({ rows, hasScores }: LeaderboardProps) {
               ) : null}
             </span>
             <Movement movement={row.movement} seed={roughSeed(`move:${row.playerId}`)} />
-            <span className="lb-name" aria-hidden="true">
-              {row.name}
-            </span>
+            {onNameTap && tappableIds.includes(row.playerId) ? (
+              <button type="button" className="lb-name lb-name--tap" onClick={() => onNameTap(row.playerId)}>
+                {row.name}
+              </button>
+            ) : (
+              <span className="lb-name" aria-hidden="true">
+                {row.name}
+              </span>
+            )}
             <span className="lb-score" aria-hidden="true">
               <span className="lb-total digits">{formatNumber(row.total)}</span>
               {row.behind > 0 ? <span className="lb-behind digits">−{formatNumber(row.behind)}</span> : null}

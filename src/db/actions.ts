@@ -2,7 +2,7 @@ import { replacePlayerInGame } from '../game/players';
 import type { TemplateFields } from '../game/templateDraft';
 import { newId } from '../lib/ids';
 import { DEFAULT_STYLE } from '../lib/style';
-import { builtInOriginal } from './builtins';
+import { BUILT_IN_IDS, builtInOriginal, builtInUpgrades, originalFields } from './builtins';
 import { db } from './db';
 import type { AppSettings, Game, MiscRecord, Player, Template } from './types';
 
@@ -43,16 +43,33 @@ export async function restoreBuiltIn(id: string): Promise<Template | undefined> 
   const current = await db.templates.get(id);
   const original = builtInOriginal(id);
   if (!current || !original) return undefined;
-  await db.templates.put({
-    ...current,
-    ...original,
-    targetScore: original.targetScore,
-    allowNegative: false,
-    style: { ...original.style },
-    increments: [...original.increments],
-    updatedAt: Date.now(),
-  });
+  // House rules are the table's own notes, so they stay.
+  await db.templates.put({ ...current, ...originalFields(original), updatedAt: Date.now() });
   return current;
+}
+
+/**
+ * Bring an existing database up to this version's built-in cards: add new
+ * ones (e.g. Skull King) and give older built-ins their rule book links.
+ * Safe to run on every start.
+ */
+export async function ensureBuiltIns(): Promise<void> {
+  await db.transaction('rw', db.templates, async () => {
+    const existing = await db.templates.bulkGet(BUILT_IN_IDS);
+    const { add, links } = builtInUpgrades(existing);
+    if (add.length) await db.templates.bulkAdd(add);
+    for (const { id, rulesUrl } of links) await db.templates.update(id, { rulesUrl });
+  });
+}
+
+/** Save a card's house rules (from the game menu or Home). Empty text clears them. */
+export async function setHouseRules(id: string, text: string): Promise<void> {
+  await db.templates.update(id, { houseRules: text.trim(), updatedAt: Date.now() });
+}
+
+/** Save a card's rule book link. Empty clears it. */
+export async function setRulesUrl(id: string, url: string): Promise<void> {
+  await db.templates.update(id, { rulesUrl: url, updatedAt: Date.now() });
 }
 
 // ---------- Games ----------
